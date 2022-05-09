@@ -111,9 +111,6 @@ Regardless of whether you are modeling one or multiple dependent variables, the 
     forecast during the CV;
      - Options: "MPE","MAPE", "WMAPE" or "RMSE".
 
-  - **info\_crit**: which information criterion should be used to get n\_best models;
-     - Options: "AIC" or "BIC".
-
   - **exclusions**: restrictions on features in the same model (which variables should not be included in the same model);
      - If none, 'exclusions = list()', otherwise it should receive a list containing vectors of variables (see advanced options below for examples).
 
@@ -160,7 +157,6 @@ model_spec <- list(n_steps = <input>,
                    seas.d = TRUE,
                    n_best = 20,
                    accuracy_crit = "MAPE",
-                   info_crit = "AIC",
                    exclusions = list(),
                    golden_variables = c(),
                    fill_forecast = FALSE,
@@ -221,7 +217,6 @@ model_spec <- list(n_steps = 1,
                    seas.d = TRUE,
                    n_best = 20,
                    accuracy_crit = "RMSE",
-                   info_crit = "AIC",
                    exclusions = list(c("fs_massa_real", "fs_rend_medio"),
                                      c("fs_pop_ea", "fs_pop_des", "fs_pop_ocu")),
                    golden_variables = c("fs_pmc", "fs_ici"),
@@ -409,7 +404,6 @@ model_spec_ex3 <- list(n_steps = 1,
                       seas.d = TRUE,
                       n_best = 20,
                       accuracy_crit = "RMSE",
-                      info_crit = "AIC",
                       exclusions = list(c("fs_massa_real", "fs_rend_medio"),
                                         c("fs_pop_ea", "fs_pop_des", "fs_pop_ocu")),
                       golden_variables = c("fs_pmc", "fs_ici"),
