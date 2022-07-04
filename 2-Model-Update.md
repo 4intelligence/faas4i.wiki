@@ -4,7 +4,7 @@ This is a module that allows users to update models (in the **forecast_pack**) o
 
 The first 25 models inside the provided **forecast_pack** will be updated, while maintaining their original order. However, if any model no longer converges, it will be removed from the outputted **forecast_pack**. Model combinations will be updated only when all models used to compose the combination could be properly updated. 
 
-You can update one or more **forecast_pack**'s at a time, providing a **new_data** for each **forecast_pack**. The **new_data** should have all variables used in the original models, with the exact same names. 
+You can update one or more **forecast_pack**'s at a time, providing a **new_data** for each **forecast_pack**. The **new_data** should have all variables used in the original models, with the exact same names. Modeling done using lags can also be updated, as long as the dataset sent for update has the same variable names as the initial modeling.
 
 Some initial checks are performed in the files sent via **run_update** before sending the request. If there is any inconsistency we will inform you in your **R** console.
 
