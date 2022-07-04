@@ -134,6 +134,8 @@ whether explanatory variables should be chosen in order to avoid collinearity;
     * **corr**: TRUE if our method of feature selection using Pearson correlation filter should be applied, 
     * **apply.collinear**: TRUE if you wish that our feature selection avoids collinearity within the explanatory variables in the models - this is equivalent to setting **c("corr","rf","lasso","no_reduction")**. FALSE or **""** otherwise. 
 
+  - **lags**: defines list of lags of explanatory variables to be tested in dataset. For example, if you wish to apply lags 1, 2 and 3 to the explanatory variables 'x1' and 'x2' from your dataset, this parameter should be specified as **lags = list("x1" = c(1,2,3), "x2" = c(1,2,3))**. However, if you wish to test lags 1, 2 and 3 for all explanatory variables in the dataset(s), you can define as **lags = list("all" = c(1,2,3))**. If, for example the user defines **lags = list("all" = c(1,2,3), "x1" = c(1,2,3,4,5,6)**, lags 1, 2 and 3 will be applied to all explanatory variables, except for 'x1', which lags 1 through 6 will be tested. The default is **lags = list()**.
+
 <br>
 
 The critical and required input we expect from users are the cross-validations settings (**n\_steps** and
@@ -165,7 +167,8 @@ model_spec <- list(n_steps = <input>,
                      lasso = TRUE,
                      rf = TRUE,
                      corr = TRUE,
-                     apply.collinear = TRUE))
+                     apply.collinear = TRUE),
+                   lags = list())
 ```
 
 
@@ -440,5 +443,28 @@ model_spec_ex4 <- list(n_steps = 1,
 # Send request
 faas4i::run_models(data_list = data_list_ex1, date_variable = date_variable,
                    date_format = date_format, model_spec = model_spec_ex4,
+                   project_name = project_name)
+
+## EXAMPLE 5 - suppose you want to use same setup as example 1, but
+## testing some lags of explanatory variables, while including them as
+## exclusions and golden_variables
+
+## In the example below lags 1, 2 and 3 will be tested for the variable 'fs_rend_medio',
+## and 1 and 3 for the variable 'fs_pop_ocu'. If you wish to include a lag as a golden_variable
+## or in a list of exclusions, you can do so by using the following structure:
+## 'l<lag number>_<variable name>', as shown in the model_spec below.
+
+model_spec_ex5 <- list(n_steps = 1,
+                       n_windows = 12,
+                       exclusions = list(c("fs_pop_ea", "fs_pop_des", "fs_pop_ocu",
+                                           "l1_fs_rend_medio","l2_fs_rend_medio",
+                                           "l3_fs_rend_medio")),
+                       golden_variables = c("l1_fs_pop_ocu"),
+                       lags = list("fs_rend_medio" = c(1,2,3),
+                                   "fs_pop_ocu" = c(1,3)) )
+
+# Send request
+faas4i::run_models(data_list = data_list_ex1, date_variable = date_variable,
+                   date_format = date_format, model_spec = model_spec_ex5,
                    project_name = project_name)
 ```
