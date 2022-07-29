@@ -13,14 +13,9 @@ Before you start this installation, make sure you have the package **remotes** i
 ``` r
 install.packages("remotes")
 ```
-Since this is a private repo, it will be required to get a token
-from github and, if you have access to this repo, you should be able to install 
-this package on your machine. 
-
-To get the token go to: https://github.com/settings/tokens. Click on 'generate personal token', add your password (if required) and define the scope 'repo'. You will need to add a note regarding that request and, after that, you will have a token ready to use. 
 
 ``` r
-remotes::install_github("4intelligence/faas4i",auth_token = "74c5t845907e3f9a782bXXXXXXXXXXXXXXXXXXXX")
+remotes::install_github("4intelligence/faas4i")
 ```
 Don't forget to load the library and you are all set to start using the package!
 
