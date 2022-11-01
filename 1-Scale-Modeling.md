@@ -136,6 +136,9 @@ whether explanatory variables should be chosen in order to avoid collinearity;
 
   - **lags**: defines list of lags of explanatory variables to be tested in dataset. For example, if you wish to apply lags 1, 2 and 3 to the explanatory variables 'x1' and 'x2' from your dataset, this parameter should be specified as **lags = list("x1" = c(1,2,3), "x2" = c(1,2,3))**. However, if you wish to test lags 1, 2 and 3 for all explanatory variables in the dataset(s), you can define as **lags = list("all" = c(1,2,3))**. If, for example the user defines **lags = list("all" = c(1,2,3), "x1" = c(1,2,3,4,5,6)**, lags 1, 2 and 3 will be applied to all explanatory variables, except for 'x1', which lags 1 through 6 will be tested. The default is **lags = list()**.
 
+  - **allowdrift**: if TRUE, drift terms are considered in arima models;
+    - A logical parameter: TRUE or FALSE.
+
 <br>
 
 The critical and required input we expect from users are the cross-validations settings (**n\_steps** and
@@ -168,7 +171,8 @@ model_spec <- list(n_steps = <input>,
                      rf = TRUE,
                      corr = TRUE,
                      apply.collinear = TRUE),
-                   lags = list())
+                   lags = list(),
+                   allowdrift = TRUE)
 ```
 
 
