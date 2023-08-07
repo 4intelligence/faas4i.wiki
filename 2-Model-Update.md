@@ -178,7 +178,7 @@ Default is TRUE when **cv_update** is TRUE and FALSE otherwise.
 #### 9\) Project Name
 `project_name`
 
-Define a project name. A string with character and/or numeric inputs. Special
+Define a project name. A string with character and/or numeric inputs that should be at most 50 characters long. Special
 characters will be removed.
 
 #### 10\) Send job request
