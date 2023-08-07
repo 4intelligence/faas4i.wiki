@@ -31,6 +31,7 @@ Each user will need to setup the authentication using the function **login**. Th
 faas4i::login()
 ## Once the url is printed, copy and paste it to your browser and follow with authentication
 ```
+By default, the login function will wait 90 seconds for authentication. If you wish to adjust the wait time, it is possible to change the parameter using a numeric value for **sleep_time**.
 
 ## Accessing projects
 
