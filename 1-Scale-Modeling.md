@@ -181,8 +181,8 @@ model_spec <- list(n_steps = <input>,
 #### 5\) Project Name
 `project_name`
 
-Define a project name. A string with character and/or numeric inputs. Special
-characters will be removed.
+Define a project name. A string with character and/or numeric inputs that should be at most 50 characters long. Special
+characters will be removed. 
 
 ``` r
 project_name <- "example_project"
