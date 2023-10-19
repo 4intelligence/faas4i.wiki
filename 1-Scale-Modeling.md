@@ -1,4 +1,4 @@
-Scale modeling performs an exhaustive search for best models in time series data, providing information about the fit of the best models, their cross-validation accuracy measures, and many other outputs that are usually of interest. Using the API to send the request allows for multiple requests at once.
+Scale modeling performs an exhaustive search for best models in time series data, providing information about the fit of the best models, their cross-validation accuracy measures, and many other outputs that are usually of interest. Using the API to send the request allows for multiple requests at once, however, all datasets must contain data with the same frequency.
 
 ## I) How it works
 
@@ -139,6 +139,9 @@ whether explanatory variables should be chosen in order to avoid collinearity;
   - **allowdrift**: if TRUE, drift terms are considered in arima models;
     - A logical parameter: TRUE or FALSE.
 
+  - **user\_model**: defines one or more models that should be included in the available models. Besides these variables, any variable that is added to regular modeling will also be in the models created from user_model. It is also possible to include a lagged variable (if defined in lags) among the variables in user_model.
+     - If none, 'user_model = list()', otherwise it should receive a list containing vectors of variables (see advanced options below for examples).
+
 <br>
 
 The critical and required input we expect from users are the cross-validations settings (**n\_steps** and
@@ -233,7 +236,11 @@ model_spec <- list(n_steps = 1,
                      lasso = TRUE,
                      rf = TRUE,
                      corr = TRUE,
-                     apply.collinear = TRUE))
+                     apply.collinear = TRUE),
+                   lags = list(fs_rend_medio = c(1,2,3),
+                               fs_pmc = c(1,2,3)),
+                   user_model = list(c("fs_massa_real", "l2_fs_pmc"),
+                                     c("fs_rend_medio"))  
 ```
 
 <br>
@@ -324,14 +331,24 @@ selection_methods = list(
 
 <br>
 
-#### Skip validation 
-`skip_validation`
+The **lags** defines list of lags of explanatory variables to be tested in dataset, in this example, we are considering lags 1, 2 and 3 for the variables 'fs_rend_medio' and 'fs_pmc'. Such lags will be called 'l1_fs_rend_medio', 'l2_fs_rend_medio', 'l2_fs_rend_medio', 'l1_fs_pmc', 'l2_fs_pmc' and 'l3_fs_pmc', if these names are not already in used within user's dataset.
 
-The parameter **skip_validation** can be set to TRUE or FALSE. Default is FALSE.
+``` r
+lags = list(fs_rend_medio = c(1,2,3),
+            fs_pmc = c(1,2,3))
+```
 
-**Warning**: this is an advanced parameter that should be used with caution!
+<br>
 
-The parameter **skip_validation** allows the user to send the modeling request skipping the validation step completely. This means that if any specification was not properly defined it will still be sent to modeling, which highly increases the likelihood of getting an error within the modeling pipeline. 
+The **user_model** defines one or more models that should be included in the available models. Besides these variables, any variable that is added to regular modeling will also be in the models created from user_model. It is also possible to include a lagged variable (if defined in lags) among the variables in user_model. For example, we expect to see a model that includes only 'fs_massa_real', the second lag of 'fs_pmc' and the variables added within the pipeline, no other explanatory variable.
+
+
+``` r
+user_model = list(c("fs_massa_real", "l2_fs_pmc"),
+                  c("fs_rend_medio")
+```
+
+<br>
 
 #### Saving body locally
 `save_local`
@@ -365,6 +382,7 @@ model_spec_ex1 <- list(n_steps = 1,
                        n_windows = 12)
 # 3) Set Project Name
 project_name <- "example_project"
+
 
 # Send request
 faas4i::run_models(data_list = data_list_ex1, date_variable = date_variable,
@@ -404,6 +422,8 @@ faas4i::run_models(data_list = data_list_ex2, date_variable = date_variable,
 ## For this example we are changing the default for some parameters,
 ## some of them are advanced options, so make sure you understand their
 ## implications before using.
+## Additionally, two models will be included, one with 'fs_rend_medio' and
+## another with 'fs_massa_real' and 'fs_pmc'.
 
 model_spec_ex3 <- list(n_steps = 1,
                       n_windows = 12,
@@ -420,13 +440,15 @@ model_spec_ex3 <- list(n_steps = 1,
                         lasso = TRUE,
                         rf = TRUE,
                         corr = TRUE,
-                        apply.collinear = TRUE))
+                        apply.collinear = TRUE),
+                      user_model = list(c("fs_massa_real", "fs_pmc"),
+                                        c("fs_rend_medio")))
 
 # Send request
 faas4i::run_models(data_list = data_list_ex1, date_variable = date_variable,
                    date_format = date_format, model_spec = model_spec_ex3,
                    project_name = project_name)
-}
+
 ## EXAMPLE 4 - suppose you want to use same setup as example 1, but
 ## with a different setup for the exclusions in model_spec.
 
@@ -451,7 +473,7 @@ faas4i::run_models(data_list = data_list_ex1, date_variable = date_variable,
 
 ## EXAMPLE 5 - suppose you want to use same setup as example 1, but
 ## testing some lags of explanatory variables, while including them as
-## exclusions and golden_variables
+## exclusions, golden_variables and also using in user_model.
 
 ## In the example below lags 1, 2 and 3 will be tested for the variable 'fs_rend_medio',
 ## and 1 and 3 for the variable 'fs_pop_ocu'. If you wish to include a lag as a golden_variable
@@ -465,7 +487,9 @@ model_spec_ex5 <- list(n_steps = 1,
                                            "l3_fs_rend_medio")),
                        golden_variables = c("l1_fs_pop_ocu"),
                        lags = list("fs_rend_medio" = c(1,2,3),
-                                   "fs_pop_ocu" = c(1,3)) )
+                                   "fs_pop_ocu" = c(1,3)),
+                       user_model = list(c("fs_massa_real","l1_fs_pop_ocu"),
+                                         c("fs_rend_medio")))
 
 # Send request
 faas4i::run_models(data_list = data_list_ex1, date_variable = date_variable,
