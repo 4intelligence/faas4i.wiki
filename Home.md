@@ -8,6 +8,8 @@ If you are a Linux user make sure the following libs are installed:
 1)  ‘libcurl4-openssl-dev’
 2)  ‘libxml2-dev’
 
+If you are a Windows user make sure you have Rtools installed in your machine, if not, follow the instructions [here](https://cran.r-project.org/bin/windows/Rtools/) to download and install it.
+
 Before you start this installation, make sure you have the package **remotes** installed in your machine
 
 ``` r
