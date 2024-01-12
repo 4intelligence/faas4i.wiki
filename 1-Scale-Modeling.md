@@ -11,7 +11,7 @@ A list of datasets to perform modeling;
 
 Since we are dealing with time series, the dataset *must contain a date column*. 
 
-Moreover, you must name every list element after the Y variable name.
+Moreover, you must name every list element after the Y variable name. However, it is not possible to have more than one Y (dependent) variable with same name in a **data_list**.
 
 Obs: Variables names (column names) that begin with numeric characters
 will be renamed to avoid computational issues. For example, variables
