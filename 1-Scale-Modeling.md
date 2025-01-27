@@ -95,7 +95,7 @@ Regardless of whether you are modeling one or multiple dependent variables, the 
 
   - **n\_windows**: how many windows the size of ‘Forecast Horizon’ will
     be evaluated during cross-validation (CV);
-    - It should be an integer greater than or equal to 1. Typically, 'n_steps+n_windows-1' should not exceed 30\% of the length of your data. 
+    - It should be an integer greater than or equal to 1. Typically, 'n_steps+n_windows-1' should not exceed 50\% of the length of your data. 
 
   - **log**: if TRUE apply log transformation to the data (only variables with all values greater than 0 will be log transformed);
      - A logical parameter: TRUE or FALSE. 
