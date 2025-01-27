@@ -91,7 +91,7 @@ Regardless of whether you are modeling one or multiple dependent variables, the 
   - **n\_steps**: forecast horizon that will be used in the
     cross-validation (if 3, 3 months ahead; if 12, 12 months ahead,
     etc.);
-    - It should be an integer greater than or equal to 1. Typically, 'n_steps+n_windows-1' should not exceed 30\% of the length of your data. 
+    - It should be an integer greater than or equal to 1. Typically, 'n_steps+n_windows-1' should not exceed 50\% of the length of your data. 
 
   - **n\_windows**: how many windows the size of ‘Forecast Horizon’ will
     be evaluated during cross-validation (CV);
