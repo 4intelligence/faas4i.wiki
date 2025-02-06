@@ -139,8 +139,8 @@ whether explanatory variables should be chosen in order to avoid collinearity;
   - **allowdrift**: if TRUE, drift terms are considered in arima models;
     - A logical parameter: TRUE or FALSE.
 
-  - **user\_model**: defines one or more models that should be included in the available models. Besides these variables, any variable that is added to regular modeling will also be in the models created from user_model. It is also possible to include a lagged variable (if defined in lags) among the variables in user_model.
-     - If none, 'user_model = list()', otherwise it should receive a list containing vectors of variables (see advanced options below for examples).
+  - **allowoutliers**: if TRUE, the inclusion of outlier variables in models is allowed;
+    - A logical parameter: TRUE or FALSE.
 
 <br>
 
@@ -175,13 +175,75 @@ model_spec <- list(n_steps = <input>,
                      corr = TRUE,
                      apply.collinear = TRUE),
                    lags = list(),
-                   allowdrift = TRUE)
+                   allowdrift = TRUE,
+                   allowoutliers = TRUE)
 ```
+<br>
 
+#### 5\) **User Model**
+`user_model`
+
+The definition of a model (or more than one) that user wants to see among the ARIMA models available in the plataform. The user can set the variables it wants in the model, the ARIMA order and the variables constraints.  
+By default, the `user_model` parameter is an empty list, to define a user model it is necessary to create a list in which the list names are the response variable names and the values are lists of specifications, as described below.  
+Each user model may contain the following parameters:  
+- **vars**: A vector with the names of the explanatory variables the user wants in the customized model;  
+- **order** (Optional): A vector with the ARIMA order (p, d, q) of the customized model. Such vector should always be of length 3, but the user can define as 'NA' the ARIMA terms that should be estimated freely, for example (NA, 1, NA) indicates that the ARIMA should be differencedbut `p` and `q` are free to be optimized. Users have the flexibility to specify all `p`, `d` and `q`, only `d` (in this case, `p` and `q` should be set to NA) or only `p` and `q` (in this case, `d` should be set to NA);
+- **constraints** (Optional): A named list with the variables and constraints that the user wish to impose in the coefficients of this model. It is possible to set a specific value or a range of values, for 1 or more variables in **vars**;
+  - At least one variable set on `vars` must be free of constraints;
+  - It is also possible to add constraints to the intercept, which should be defined as the other variables, matching the name **intercept**;
+  - If a constraint such as greater than 0 is needed, it can be defined as c(0, Inf), similarly, for constraints that are less than 0, the format is c(-Inf, 0).
+
+```R
+# defining an user_model for one Y
+user_model <- list(
+  "fs_pim" = list(
+    list(
+      "vars" = c("fs_rend_medio", "fs_taxa_desemprego", "fs_taxa_selic"),
+      "order" = c(0, 0, 0),
+      "constraints" = list(
+        "fs_taxa_desemprego" = c(0, 1),
+        "fs_taxa_selic" = c(0.5)
+      )
+    ) # user model 1 for dataset_1
+  )
+)
+
+# defining an user_model for multiple Y
+user_model <- list(
+  "fs_pim" = list(
+    list(
+      "vars" = c("fs_rend_medio", "fs_taxa_desemprego", "fs_taxa_selic"),
+      "order" = c(0, 0, 0),
+      "constraints" = list(
+        "fs_taxa_desemprego" = c(0, 1),
+        "fs_taxa_selic" = c(0.5)
+      )
+    ), # user model 1 for dataset_1
+    list(
+      "vars" = c("fs_rend_medio", "fs_pmr_gasolina"),
+      "order" = c(NA, 0, NA),
+      "constraints" = list(
+        "intercept" = c(0, 1),
+        "fs_rend_medio" = c(0, Inf)
+      )
+    ), # user model 2 for dataset_1
+  ),
+  "fs_pmc" = list(
+    list(
+      "vars" = c("fs_icc", "fs_cambio_brl_uds", "fs_pib"),
+      "order" = c(1, NA, 1),
+      "constraints" = list(
+        "fs_icc" = c(-Inf, 0),
+        "fs_pib" = c(0.5)
+      )
+    ), # user model 1 for dataset_2
+  )
+)
+```
 
 <br>
 
-#### 5\) Project Name
+#### 6\) Project Name
 `project_name`
 
 Define a project name. A string with character and/or numeric inputs that should be at most 50 characters long. Special
@@ -191,13 +253,13 @@ characters will be removed.
 project_name <- "example_project"
 ```
 
-#### 6\) Send job request
+#### 7\) Send job request
 
 Wants to make sure everything is alright? Though not necessary, you can validate your request beforehand by using the following function:
 
 ``` r
 faas4i::validate_models(data_list = data_list, date_variable = date_variable, date_format = date_format,
-                        model_spec = model_spec, project_name = project_name)
+                        model_spec = model_spec, project_name = project_name, user_model = user_model)
 ```
 It will return a message indicating your specifications are correct or it will point out the arguments that need adjustment. 
 
@@ -205,7 +267,7 @@ Or you can simply send your modeling request. We'll take care of running the **v
 
 ``` r
 faas4i::run_models(data_list = data_list, date_variable = date_variable, date_format = date_format,
-                   model_spec = model_spec, project_name = project_name)
+                   model_spec = model_spec, project_name = project_name, user_model = user_model)
 ```
 
 ## II) Advanced Options
@@ -239,8 +301,8 @@ model_spec <- list(n_steps = 1,
                      apply.collinear = TRUE),
                    lags = list(fs_rend_medio = c(1,2,3),
                                fs_pmc = c(1,2,3)),
-                   user_model = list(c("fs_massa_real", "l2_fs_pmc"),
-                                     c("fs_rend_medio"))  
+                   allowdrift = TRUE,
+                   allowoutliers = TRUE)  
 ```
 
 <br>
@@ -340,16 +402,6 @@ lags = list(fs_rend_medio = c(1,2,3),
 
 <br>
 
-The **user_model** defines one or more models that should be included in the available models. Besides these variables, any variable that is added to regular modeling will also be in the models created from user_model. It is also possible to include a lagged variable (if defined in lags) among the variables in user_model. For example, we expect to see a model that includes only 'fs_massa_real', the second lag of 'fs_pmc' and the variables added within the pipeline, no other explanatory variable.
-
-
-``` r
-user_model = list(c("fs_massa_real", "l2_fs_pmc"),
-                  c("fs_rend_medio")
-```
-
-<br>
-
 #### Saving body locally
 `save_local`
 
@@ -422,8 +474,6 @@ faas4i::run_models(data_list = data_list_ex2, date_variable = date_variable,
 ## For this example we are changing the default for some parameters,
 ## some of them are advanced options, so make sure you understand their
 ## implications before using.
-## Additionally, two models will be included, one with 'fs_rend_medio' and
-## another with 'fs_massa_real' and 'fs_pmc'.
 
 model_spec_ex3 <- list(n_steps = 1,
                       n_windows = 12,
@@ -441,8 +491,8 @@ model_spec_ex3 <- list(n_steps = 1,
                         rf = TRUE,
                         corr = TRUE,
                         apply.collinear = TRUE),
-                      user_model = list(c("fs_massa_real", "fs_pmc"),
-                                        c("fs_rend_medio")))
+                      allowdrift = TRUE,
+                      allowoutliers = TRUE)
 
 # Send request
 faas4i::run_models(data_list = data_list_ex1, date_variable = date_variable,
@@ -464,7 +514,7 @@ model_spec_ex4 <- list(n_steps = 1,
                        n_windows = 12,
                        exclusions = list(list("fs_massa_real",
                                               "fs_rend_medio",
-                                              c("fs_pop_ea", "fs_pop_des", "fs_pop_ocu")) )
+                                              c("fs_pop_ea", "fs_pop_des", "fs_pop_ocu"))))
 
 # Send request
 faas4i::run_models(data_list = data_list_ex1, date_variable = date_variable,
@@ -487,12 +537,46 @@ model_spec_ex5 <- list(n_steps = 1,
                                            "l3_fs_rend_medio")),
                        golden_variables = c("l1_fs_pop_ocu"),
                        lags = list("fs_rend_medio" = c(1,2,3),
-                                   "fs_pop_ocu" = c(1,3)),
-                       user_model = list(c("fs_massa_real","l1_fs_pop_ocu"),
-                                         c("fs_rend_medio")))
+                                   "fs_pop_ocu" = c(1,3)))
+user_model <- list(
+    "fs_pim" = list(
+           list("vars" = c("fs_massa_real", "l1_fs_pop_ocu")),
+           list("vars" = c("fs_rend_medio"))))
 
 # Send request
 faas4i::run_models(data_list = data_list_ex1, date_variable = date_variable,
                    date_format = date_format, model_spec = model_spec_ex5,
-                   project_name = project_name)
+                   project_name = project_name, user_model = user_model)
+
+## EXAMPLE 6 - suppose you want to use same setup as example 2, but
+## with customized models for dataset_1 and dataset_3.
+
+## Suppose you want 2 customized models for dataset_1 and 1 customized model
+## for dataset_3
+
+user_model <- list(
+  "fs_pim" = list(
+    list(
+      "vars" = c("fs_ici", "fs_pmc", "fs_pop_des"),
+      "order" = c(NA, 0, NA),
+      "constraints" = list("intercept"= c(3), "fs_ici"= c(0, Inf), "fs_pmc"= c(-1, 1))
+    ),
+    list(
+      "vars" = c("fs_ici", "fs_pmc"),
+      "order" = c(1, 1, 1),
+      "constraints" = list("fs_ici"=c(0.5))
+    )
+  ),
+  "fs_pib" = list(
+    list(
+      "vars" = c("fs_ici", "fs_pim", "fs_pop_ea"),
+      "order" = c(NA, NA, NA),
+      "constraints" = list("intercept"= c(0), "fs_ici"= c(0, Inf), "fs_pim"= c(-1, 1))
+    )
+  )
+)
+# Send request
+faas4i::run_models(data_list = data_list_ex2, date_variable = date_variable,
+                   date_format = date_format, model_spec = model_spec_ex5,
+                   project_name = project_name, user_model = user_model)
 ```
