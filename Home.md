@@ -37,6 +37,12 @@ faas4i::login()
 ```
 By default, the login function will wait 90 seconds for authentication. If you wish to adjust the wait time, it is possible to change the parameter using a numeric value for **sleep_time**.
 
+Once you log in, you can refresh your login within 30 days using the refresh_login function. This allows you to maintain your session without needing to log in again, ensuring a seamless experience.
+
+``` r
+faas4i::refresh_login()
+```
+
 ## Accessing projects
 
 You can list all projects associated with your **user_email** with the function `list_projects`, and with the ID of the project of interest, you can use the function `download_zip` to download the project. 
